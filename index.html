@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>يومياتي الشخصية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --turquoise-dark: #0f766e;
+      --pink-dark: #9d174d;
+      --blue-dark: #1e3a8a;
+      --yellow-dark: #a16207;
+      --cream: #fffdf7;
+      --paper: #ffffff;
+      --line: #d6d3d1;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --success: #166534;
+      --shadow: 0 14px 30px rgba(30, 58, 138, 0.10);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; min-height: 100%;
+      font-family: 'Cairo', Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(15,118,110,.12), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(157,23,77,.10), transparent 30%),
+        linear-gradient(180deg, #f8fafc 0%, #fffdf7 100%);
+    }
+    body { padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) 14px; }
+    .app { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+    .hero { background: linear-gradient(135deg, rgba(15,118,110,.10), rgba(157,23,77,.10), rgba(30,58,138,.08)); text-align: center; border: 2px solid rgba(15,118,110,.12); }
+    .badge { display: inline-block; padding: 7px 12px; border-radius: 999px; background: rgba(161,98,7,.12); color: var(--yellow-dark); font-weight: 700; font-size: 12px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 5vw, 36px); color: var(--blue-dark); }
+    .subtitle { margin: 0; color: var(--muted); line-height: 1.7; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 14px; align-items: start; }
+    .section-title { margin: 0 0 12px; font-size: 20px; color: var(--blue-dark); }
+    .label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px; color: var(--pink-dark); }
+    input[type="text"], input[type="date"], textarea, select {
+      width: 100%; border: 2px solid #e5e7eb; border-radius: 16px; padding: 12px 14px;
+      font-size: 15px; color: var(--text); background: #fff; outline: none; transition: .15s ease;
+      font-family: 'Cairo', Arial, sans-serif;
+    }
+    textarea { min-height: 220px; resize: vertical; line-height: 1.8; font-size: 16px; padding: 14px 16px 110px; }
+    input:focus, textarea:focus, select:focus { border-color: var(--turquoise-dark); box-shadow: 0 0 0 4px rgba(15,118,110,.12); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .mood-btn { border: 2px solid #e5e7eb; background: #fff; border-radius: 18px; min-height: 78px; padding: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text); font-family: 'Cairo', Arial, sans-serif; }
+    .mood-btn span { display: block; font-size: 28px; margin-bottom: 4px; }
+    .mood-btn.active { border-color: var(--turquoise-dark); background: rgba(15,118,110,.08); color: var(--turquoise-dark); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+    .sticky-actions { position: sticky; bottom: 10px; z-index: 5; background: linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.96) 18%, #fff 100%); backdrop-filter: blur(6px); padding-top: 10px; margin-top: 10px; border-top: 1px solid rgba(214,211,209,.7); }
+    button { appearance: none; border: 0; border-radius: 16px; padding: 13px 16px; min-height: 48px; cursor: pointer; font-size: 15px; font-weight: 700; color: white; flex: 1 1 160px; font-family: 'Cairo', Arial, sans-serif; }
+    .primary { background: var(--turquoise-dark); }
+    .secondary { background: var(--pink-dark); }
+    .blue { background: var(--blue-dark); }
+    .yellow { background: var(--yellow-dark); }
+    .ghost { background: #f3f4f6; color: var(--text); }
+    .quote { padding: 14px; border-radius: 18px; background: linear-gradient(135deg, rgba(161,98,7,.10), rgba(157,23,77,.08)); color: var(--blue-dark); font-weight: 700; line-height: 1.7; text-align: center; font-size: 17px; }
+    .field-help { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .linkbox { width: 100%; border: 2px solid #e5e7eb; border-radius: 16px; padding: 12px; font-size: 13px; min-height: 50px; background: #fff; color: var(--text); font-family: 'Cairo', Arial, sans-serif; }
+    .status { min-height: 20px; color: var(--success); font-size: 14px; font-weight: 700; text-align: center; }
+    .preview { background: linear-gradient(180deg, #fff 0%, #fffbeb 100%); border: 2px dashed rgba(161,98,7,.35); border-radius: 18px; padding: 14px; }
+    .preview h3 { margin: 0 0 8px; color: var(--pink-dark); font-size: 18px; }
+    .preview-meta { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    .preview-text { white-space: pre-wrap; line-height: 1.8; font-size: 15px; }
+    .small { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.6; text-align: center; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      .row { grid-template-columns: 1fr; }
+      .mood-grid { grid-template-columns: repeat(2, 1fr); }
+      button { flex-basis: 100%; }
+      .card { padding: 14px; }
+      .hero { text-align: right; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card hero">
+      <div class="badge">يوميات شخصية · سهل الاستخدام · بدون تسجيل دخول</div>
+      <h1>يومياتي الشخصية</h1>
+      <p class="subtitle">يمكنك كتابة أفكارك ومشاعرك وما تريد تذكره. كل ما تكتبه يُحفظ في رابطك الشخصي الذي يمكنك نسخه وفتحه مجدداً أو حفظه للمستقبل.</p>
+    </section>
+
+    <section class="card quote" id="dailyQuote">"حتى خطوة صغيرة في الكتابة يمكنها أن ترتب الكثير في القلب."</section>
+
+    <section class="grid">
+      <section class="card">
+        <h2 class="section-title">الكتابة في اليوميات</h2>
+
+        <label class="label" for="entryDate">التاريخ</label>
+        <input id="entryDate" type="date" />
+        <div style="height:12px"></div>
+
+        <label class="label" for="title">العنوان</label>
+        <input id="title" type="text" placeholder="مثال: ما مررت به اليوم" />
+        <div style="height:12px"></div>
+
+        <label class="label">كيف تشعر الآن؟</label>
+        <div class="mood-grid" id="moodGrid">
+          <button class="mood-btn" type="button" data-mood="سعيد/ة"><span>😊</span>سعيد/ة</button>
+          <button class="mood-btn" type="button" data-mood="هادئ/ة"><span>😌</span>هادئ/ة</button>
+          <button class="mood-btn" type="button" data-mood="متعب/ة"><span>😴</span>متعب/ة</button>
+          <button class="mood-btn" type="button" data-mood="قلق/ة"><span>😟</span>قلق/ة</button>
+          <button class="mood-btn" type="button" data-mood="حزين/ة"><span>😢</span>حزين/ة</button>
+          <button class="mood-btn" type="button" data-mood="فخور/ة"><span>🌟</span>فخور/ة</button>
+          <button class="mood-btn" type="button" data-mood="غاضب/ة"><span>😠</span>غاضب/ة</button>
+          <button class="mood-btn" type="button" data-mood="ممتنّ/ة"><span>💛</span>ممتنّ/ة</button>
+        </div>
+        <div style="height:12px"></div>
+
+        <div class="row">
+          <div>
+            <label class="label" for="colorTag">لون اليوم</label>
+            <select id="colorTag">
+              <option value="فيروزي">فيروزي</option>
+              <option value="وردي">وردي</option>
+              <option value="أزرق">أزرق</option>
+              <option value="أصفر">أصفر</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="gratitude">شيء جيد حدث</label>
+            <input id="gratitude" type="text" placeholder="حتى شيء صغير" />
+          </div>
+        </div>
+        <div style="height:12px"></div>
+
+        <label class="label" for="entryText">تدوينتي لهذا اليوم</label>
+        <textarea id="entryText" placeholder="اكتب هنا بحرية... ما شعرت به، ما مررت به، ما تريد تذكره، أو ما تريد قوله لنفسك."></textarea>
+        <div class="field-help">يُحفظ النص داخل الرابط الشخصي. لذا يُنصح بحفظ الرابط بعد الكتابة. يمكنك الكتابة براحة على الهاتف سواء في الوضع العادي أو بعد تدوير الشاشة.</div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">العرض والحفظ</h2>
+
+        <div class="preview" id="previewCard">
+          <h3 id="previewTitle">تدوينة جديدة</h3>
+          <div class="preview-meta" id="previewMeta">التاريخ والمزاج والتفاصيل ستظهر هنا</div>
+          <div class="preview-text" id="previewText">هنا سيظهر النص كمعاينة.</div>
+        </div>
+        <div style="height:12px"></div>
+
+        <div class="sticky-actions">
+          <div class="toolbar">
+            <button id="saveBtn" class="primary" type="button">أنشئ رابطاً شخصياً</button>
+            <button id="copyBtn" class="secondary" type="button">انسخ الرابط</button>
+          </div>
+          <div class="toolbar" style="margin-top:10px">
+            <button id="openBtn" class="blue" type="button">افتح من الرابط</button>
+            <button id="downloadBtn" class="yellow" type="button">تنزيل كـ TXT</button>
+          </div>
+          <div class="toolbar" style="margin-top:10px">
+            <button id="clearBtn" class="ghost" type="button">امسح اليوميات</button>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+        <label class="label" for="shareUrl">رابطك الشخصي</label>
+        <input id="shareUrl" class="linkbox" type="text" readonly placeholder="سيظهر رابطك الشخصي هنا" />
+        <div style="height:10px"></div>
+        <div class="status" id="status"></div>
+        <p class="small">إذا فُقد الرابط لا يمكن استرداد النص. يُنصح بحفظه في واتساب أو البريد أو الملاحظات.<br><small style="opacity:0.5">الائتلاف الإسرائيلي للصدمة</small></p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const entryDate = document.getElementById('entryDate');
+    const titleInput = document.getElementById('title');
+    const gratitudeInput = document.getElementById('gratitude');
+    const entryText = document.getElementById('entryText');
+    const colorTag = document.getElementById('colorTag');
+    const moodButtons = Array.from(document.querySelectorAll('.mood-btn'));
+    const saveBtn = document.getElementById('saveBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const openBtn = document.getElementById('openBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const shareUrl = document.getElementById('shareUrl');
+    const statusEl = document.getElementById('status');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewMeta = document.getElementById('previewMeta');
+    const previewText = document.getElementById('previewText');
+    const dailyQuote = document.getElementById('dailyQuote');
+
+    let selectedMood = '';
+
+    const quotes = [
+      '"حتى خطوة صغيرة في الكتابة يمكنها أن ترتب الكثير في القلب."',
+      '"لا داعي للكتابة بشكل مثالي. يكفي أن تكتب بصدق."',
+      '"حين تخرج الكلمات إلى الصفحة، أحياناً يتنفس القلب بحرية أكبر."',
+      '"اليوميات الشخصية مكان يمكنك فيه أن تكون نفسك تماماً."'
+    ];
+
+    dailyQuote.textContent = quotes[new Date().getDate() % quotes.length];
+    entryDate.valueAsDate = new Date();
+
+    moodButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedMood = btn.dataset.mood || '';
+        moodButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        updatePreview();
+        updateShareUrl();
+      });
+    });
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+      clearTimeout(window.__statusTimer);
+      if (text) window.__statusTimer = setTimeout(() => { if (statusEl.textContent === text) statusEl.textContent = ''; }, 2300);
+    }
+
+    function buildState() {
+      return { date: entryDate.value, title: titleInput.value, mood: selectedMood, colorTag: colorTag.value, gratitude: gratitudeInput.value, text: entryText.value };
+    }
+
+    function encodeState(obj) { return encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(obj))))); }
+    function decodeState(text) { return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(text))))); }
+
+    function buildShareUrl() {
+      return `${window.location.origin}${window.location.pathname}#${encodeState(buildState())}`;
+    }
+
+    function updateShareUrl() {
+      try {
+        const url = buildShareUrl();
+        shareUrl.value = url;
+        history.replaceState(null, '', '#' + (url.split('#')[1] || ''));
+      } catch (e) { shareUrl.value = ''; }
+    }
+
+    function updatePreview() {
+      const state = buildState();
+      previewTitle.textContent = state.title || 'تدوينة جديدة';
+      const meta = [];
+      if (state.date) meta.push(`التاريخ: ${state.date}`);
+      if (state.mood) meta.push(`المزاج: ${state.mood}`);
+      if (state.colorTag) meta.push(`لون اليوم: ${state.colorTag}`);
+      if (state.gratitude) meta.push(`شيء جيد: ${state.gratitude}`);
+      previewMeta.textContent = meta.length ? meta.join(' • ') : 'التاريخ والمزاج والتفاصيل ستظهر هنا';
+      previewText.textContent = state.text || 'هنا سيظهر النص كمعاينة.';
+    }
+
+    function loadFromHash() {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (!hash) return;
+      try {
+        const state = decodeState(hash);
+        entryDate.value = state.date || '';
+        titleInput.value = state.title || '';
+        selectedMood = state.mood || '';
+        colorTag.value = state.colorTag || 'فيروزي';
+        gratitudeInput.value = state.gratitude || '';
+        entryText.value = state.text || '';
+        moodButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.mood === selectedMood));
+        shareUrl.value = window.location.href;
+      } catch (e) { console.error(e); }
+    }
+
+    function downloadTextFile() {
+      const state = buildState();
+      const lines = [`يومياتي الشخصية`, ``, `التاريخ: ${state.date || ''}`, `العنوان: ${state.title || ''}`, `المزاج: ${state.mood || ''}`, `لون اليوم: ${state.colorTag || ''}`, `شيء جيد حدث: ${state.gratitude || ''}`, ``, state.text || ''];
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = 'my-diary.txt'; link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearJournal() {
+      entryDate.valueAsDate = new Date();
+      titleInput.value = ''; gratitudeInput.value = ''; entryText.value = '';
+      colorTag.value = 'فيروزي'; selectedMood = '';
+      moodButtons.forEach(btn => btn.classList.remove('active'));
+      updatePreview(); updateShareUrl(); setStatus('تم مسح اليوميات.');
+    }
+
+    [entryDate, titleInput, gratitudeInput, entryText, colorTag].forEach(el => {
+      el.addEventListener('input', () => { updatePreview(); updateShareUrl(); });
+      el.addEventListener('change', () => { updatePreview(); updateShareUrl(); });
+    });
+
+    saveBtn.addEventListener('click', () => { updatePreview(); updateShareUrl(); setStatus('تم إنشاء الرابط الشخصي.'); });
+    copyBtn.addEventListener('click', async () => {
+      if (!shareUrl.value) updateShareUrl();
+      try { await navigator.clipboard.writeText(shareUrl.value); } catch (e) { shareUrl.select(); document.execCommand('copy'); }
+      setStatus('تم نسخ الرابط.');
+    });
+    openBtn.addEventListener('click', () => { if (!shareUrl.value) updateShareUrl(); window.open(shareUrl.value, '_blank'); });
+    downloadBtn.addEventListener('click', downloadTextFile);
+    clearBtn.addEventListener('click', clearJournal);
+
+    loadFromHash();
+    updatePreview();
+    updateShareUrl();
+  </script>
+</body>
+</html>
